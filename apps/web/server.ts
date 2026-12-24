@@ -29,7 +29,18 @@ import { zetarisQueryHandler } from "../gateway/src/tools/zetaris.tools.js";
 import { sharedResilientZetarisClient } from "@governmindz/core/integrations/ResilientZetarisClient";
 import { GitHubAppClient } from "@governmindz/core/integrations/githubAppClient";
 import { executeWebSearch } from "../gateway/src/tools/webSearch.tools.js";
-import { voiceService } from "@governmindz/voice";
+// Lazy-load @governmindz/voice to avoid blocking server startup on @elevenlabs/elevenlabs-js
+let cachedVoiceService: typeof import("@governmindz/voice").voiceService | null = null;
+function isVoiceConfigured(): boolean {
+	return Boolean(process.env.ELEVENLABS_API_KEY?.trim());
+}
+async function getVoiceService() {
+	if (!cachedVoiceService) {
+		const mod = await import("@governmindz/voice");
+		cachedVoiceService = mod.voiceService;
+	}
+	return cachedVoiceService;
+}
 import {
 	aiProviderRegistry,
 } from "../gateway/src/services/AIProviderRegistry.js";
@@ -43,6 +54,7 @@ import {
 	approvalService,
 } from "../gateway/src/services/ApprovalService.js";
 import { getConfigStatus, saveSecureConfig, loadLocalEnvIfPresent } from "../gateway/src/services/cryptoConfig.js";
+import { handlePortedRoutes } from "./governmindzPortedRoutes.js";
 loadLocalEnvIfPresent();
 
 function getEffectiveAuditSecret(secretOverride?: string): string {
@@ -1263,7 +1275,7 @@ async function handleHealth(_req: http.IncomingMessage, res: http.ServerResponse
 }
 
 function handleVoiceStatus(_req: http.IncomingMessage, res: http.ServerResponse) {
-	sendJson(res, 200, { configured: voiceService.isConfigured() });
+	sendJson(res, 200, { configured: isVoiceConfigured() });
 }
 
 async function handleVoiceConfigure(req: http.IncomingMessage, res: http.ServerResponse) {
@@ -1314,7 +1326,7 @@ async function handleVoiceTts(req: http.IncomingMessage, res: http.ServerRespons
 		sendJson(res, 405, { error: "Use POST to synthesize speech." });
 		return;
 	}
-	if (!voiceService.isConfigured()) {
+	if (!isVoiceConfigured()) {
 		sendJson(res, 503, { error: "ElevenLabs voice is not configured on this server." });
 		return;
 	}
@@ -1323,6 +1335,7 @@ async function handleVoiceTts(req: http.IncomingMessage, res: http.ServerRespons
 	req.on("end", async () => {
 		try {
 			const payload = JSON.parse(body || "{}");
+			const voiceService = await getVoiceService();
 			const out = await voiceService.synthesizeStream({
 				text: String(payload.text ?? ""),
 				voiceId: String(payload.voiceId ?? ""),
@@ -1335,7 +1348,7 @@ async function handleVoiceTts(req: http.IncomingMessage, res: http.ServerRespons
 				"X-Content-Type-Options": "nosniff",
 			});
 			const nodeStream = Readable.fromWeb(out as any);
-			nodeStream.pipe(res);
+			nodeStream.pipe(res as unknown as NodeJS.WritableStream);
 			nodeStream.on("error", () => {
 				try {
 					res.end();
@@ -1360,11 +1373,12 @@ async function handleVoiceTts(req: http.IncomingMessage, res: http.ServerRespons
 }
 
 async function handleVoiceCatalog(_req: http.IncomingMessage, res: http.ServerResponse) {
-	if (!voiceService.isConfigured()) {
+	if (!isVoiceConfigured()) {
 		sendJson(res, 503, { error: "ElevenLabs voice is not configured on this server." });
 		return;
 	}
 	try {
+		const voiceService = await getVoiceService();
 		sendJson(res, 200, { voices: await voiceService.listVoices() });
 	} catch (err: any) {
 		sendJson(res, 502, { error: err?.message || "Failed to load the ElevenLabs voice catalog." });
@@ -1372,11 +1386,12 @@ async function handleVoiceCatalog(_req: http.IncomingMessage, res: http.ServerRe
 }
 
 async function handleScribeToken(_req: http.IncomingMessage, res: http.ServerResponse) {
-	if (!voiceService.isConfigured()) {
+	if (!isVoiceConfigured()) {
 		sendJson(res, 503, { error: "ElevenLabs voice is not configured on this server." });
 		return;
 	}
 	try {
+		const voiceService = await getVoiceService();
 		sendJson(res, 200, { token: await voiceService.createScribeSingleUseToken() });
 	} catch (err: any) {
 		sendJson(res, 502, { error: err?.message || "Failed to create a scribe token." });
@@ -3695,7 +3710,18 @@ const server = http.createServer((req, res) => {
 		const filename = pathname.slice("/api/artifacts/".length);
 		serveArtifact(req, res, filename);
 	} else {
-		serveStatic(req, res);
+		void handlePortedRoutes(req, res, pathname)
+			.then((handled) => {
+				if (!handled) serveStatic(req, res);
+			})
+			.catch((err) => {
+				console.error("[GovernMindz] Unhandled error in ported route:", err);
+				if (!res.headersSent) {
+					sendJson(res, 500, { error: "Internal server error" });
+				} else if (!res.writableEnded) {
+					res.end();
+				}
+			});
 	}
 });
 

@@ -81,8 +81,15 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@governmindz/core": path.resolve(process.cwd(), "libs/core/src/index.ts"),
-			"@governmindz/core/*": path.resolve(process.cwd(), "libs/core/src/*"),
+			"@governmindz/core/": path.resolve(process.cwd(), "libs/core/src/"),
 			"@governmindz/voice": path.resolve(process.cwd(), "libs/voice/src/index.ts"),
+			"@governmindz/model": path.resolve(process.cwd(), "libs/model/src/framework-card/index.ts"),
+			"@governmindz/model/": path.resolve(process.cwd(), "libs/model/src/"),
+			"@governmindz/orchestrator": path.resolve(process.cwd(), "libs/orchestrator/src/index.ts"),
+			"@governmindz/orchestrator/": path.resolve(process.cwd(), "libs/orchestrator/src/"),
+			"@governmindz/phi-governance/phi-detector": path.resolve(process.cwd(), "libs/phi-governance/src/phi-detector.ts"),
+			"@governmindz/phi-governance/types": path.resolve(process.cwd(), "libs/phi-governance/src/types.ts"),
+			"@governmindz/phi-governance": path.resolve(process.cwd(), "libs/phi-governance/src/index.ts"),
 			"@": path.resolve(process.cwd(), "apps/web/src"),
 		},
 	},

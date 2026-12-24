@@ -293,7 +293,7 @@ export interface HealthStatus {
 	};
 }
 
-export type ActiveTab = "chat" | "explorer" | "evidence";
+export type ActiveTab = "chat" | "explorer" | "evidence" | "frameworks" | "governance" | "gravity" | "sandbox" | "ops";
 
 export interface MessageFeedbackPayload {
 	conversationId: string;

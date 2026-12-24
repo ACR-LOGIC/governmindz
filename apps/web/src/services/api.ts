@@ -1,3 +1,4 @@
+import type { FrameworkCard } from "@governmindz/model";
 import type {
 	HealthStatus,
 	ScenarioItem,
@@ -302,4 +303,134 @@ export async function fetchAuditCertificate(conversationId: string): Promise<Aud
 	}
 	return res.json();
 }
+
+// ── Ported Modules: Frameworks, PHI Guard, Gravity, Sandbox, Ops ──────────────
+
+export async function fetchFrameworkCards(): Promise<{ cards: FrameworkCard[]; count: number }> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/frameworks`);
+	if (!res.ok) throw new Error("Failed to load framework cards");
+	return res.json();
+}
+
+export async function scanPhiServer(text: string): Promise<{
+	hasPhi: boolean;
+	spans: Array<{ start: number; end: number; category: string; text: string; confidence: number }>;
+	redactedText: string;
+	audit?: { id: string; timestamp: number; hasPhi: boolean; spanCount: number; categories: string[]; inputLength: number };
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/phi/scan`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ text }),
+	});
+	if (!res.ok) throw new Error("PHI scan request failed");
+	return res.json();
+}
+
+export async function fetchPhiAuditLog(): Promise<{
+	entries: Array<{ id: string; timestamp: number; hasPhi: boolean; spanCount: number; categories: string[]; inputLength: number }>;
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/phi/audit`);
+	if (!res.ok) throw new Error("Failed to load PHI audit log");
+	return res.json();
+}
+
+export async function fetchGravitySummary(): Promise<{
+	engine: string;
+	source: string;
+	round: number;
+	convergenceScore: number;
+	quorumMet: boolean;
+	seats: Array<{
+		id: string;
+		name: string;
+		role: string;
+		trustScore: number;
+		latencyMs: number;
+		domain: string;
+		status: "converged" | "deliberating" | "challenged";
+	}>;
+	timestamp: number;
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/gravity/summary`);
+	if (!res.ok) throw new Error("Failed to load gravity summary");
+	return res.json();
+}
+
+export async function fetchSandboxSession(): Promise<{
+	sessionId: string;
+	activePhase: string;
+	decision: "pending" | "approved" | "rejected";
+	logs: string[];
+	updatedAt: number;
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/sandbox/session`);
+	if (!res.ok) throw new Error("Failed to load sandbox session");
+	return res.json();
+}
+
+export async function sendSandboxAction(payload: {
+	action: "phase" | "decision" | "simulate" | "reset";
+	phase?: string;
+	decision?: "approved" | "rejected";
+	message?: string;
+}): Promise<{
+	sessionId: string;
+	activePhase: string;
+	decision: "pending" | "approved" | "rejected";
+	logs: string[];
+	updatedAt: number;
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/sandbox/action`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(payload),
+	});
+	if (!res.ok) throw new Error("Sandbox action failed");
+	return res.json();
+}
+
+export async function fetchOpsOverview(): Promise<{
+	trustIndex: number;
+	phiScansCount: number;
+	phiFlaggedCount: number;
+	portedServicesCount: number;
+	portedRoutesCount: number;
+	portedMiddlewareCount: number;
+	tools: Array<{ name: string; desc: string; status: string }>;
+	alerts: Array<{ id: string; source: string; message: string; level: "ok" | "warn"; time: string; acknowledged: boolean }>;
+	disagreements: Array<{ id: string; topic: string; seats: string; delta: number; severity: string; status: string }>;
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/ops/overview`);
+	if (!res.ok) throw new Error("Failed to load ops overview");
+	return res.json();
+}
+
+export async function acknowledgeOpsAlert(id: string): Promise<{ ok: boolean }> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/ops/alerts/${encodeURIComponent(id)}/ack`, {
+		method: "POST",
+	});
+	if (!res.ok) throw new Error("Failed to acknowledge alert");
+	return res.json();
+}
+
+export async function fetchSystemWiring(): Promise<{
+	ok: boolean;
+	timestamp: number;
+	libs: Array<{ name: string; present: boolean; wiredIntoRuntime: boolean }>;
+	tabs: string[];
+	endpoints: string[];
+	stagedPortedCounts: {
+		gatewayServices: number;
+		gatewayMiddleware: number;
+		gatewayRoutes: number;
+		gatewayTools: number;
+		webFeatures: number;
+	};
+}> {
+	const res = await fetchWithTimeout(`${BASE_URL}/api/system/wiring`);
+	if (!res.ok) throw new Error("Failed to load system wiring");
+	return res.json();
+}
+
 

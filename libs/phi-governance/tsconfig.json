@@ -1,0 +1,14 @@
+{
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src",
+		"composite": true,
+		"isolatedDeclarations": false,
+		"declaration": true,
+		"allowJs": false,
+		"checkJs": false,
+		"noEmit": false
+	},
+	"include": ["src/**/*"]
+}
