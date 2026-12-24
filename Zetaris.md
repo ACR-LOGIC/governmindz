@@ -112,7 +112,7 @@ inspection, raw JSON, and CSV/JSON downloads.
   chain.
 - **Reproducibility:** the exact SQL can be copied and rerun in a Zetaris
   client.
-- **Sponsor-tech depth:** Zetaris is central to the agent workflow, not a
+- **Core architectural depth:** Zetaris is central to the agent workflow, not a
   one-off integration shown in a side panel.
 - **Safe live operation:** read-only guards and fail-closed live-mode checks
   prevent synthetic data from masquerading as production evidence.
@@ -396,4 +396,4 @@ npm run web
 # curl -s http://127.0.0.1:8787/api/health
 ```
 
-For the demo scenarios and the explorer, see [`Zetaris.md`](Zetaris.md).
+For the demo scenarios and workspace walkthrough, see [`README.md`](README.md) and [`DEMO_GUIDE.md`](DEMO_GUIDE.md).

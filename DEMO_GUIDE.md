@@ -21,6 +21,22 @@ control.
    clone, no write)
 7. **Founder Decision Templates** — structured starting points for common
    founder decisions
+8. **Framework Cards & Orchestrator (`Frameworks` tab)** — inspect and score
+   structured reasoning templates (`fishbone`, `five-why`, `decision-matrix`,
+   `pre-mortem`) via `/api/frameworks` and `/api/frameworks/select`
+9. **PHI Guard (`PHI Guard` tab)** — scan and redact sensitive entities
+   (`SSN`, `DOB`, `MRN`, `PHONE`, `EMAIL`, `INSURANCE_ID`, `ADDRESS`,
+   `NAME_WITH_DIAGNOSIS`) and log audit events via `/api/phi/scan` and
+   `/api/phi/audit`
+10. **Gravity Engine & Rich Outputs (`Gravity` tab)** — inspect seat
+    convergence, Bayesian credibility weights (with baseline defaults), and
+    structured output renderers via `/api/gravity/summary`
+11. **Sandbox Workspace (`Sandbox` tab)** — step through the 5-phase rail,
+    exercise the human-in-the-loop approval/reject/reset gate, and review
+    execution logs backed by an in-memory session API (`/api/sandbox/*`)
+12. **Watchdog & Ops (`Ops` tab)** — monitor trust index, PHI scan counts,
+    disagreements, acknowledgeable in-memory alerts, and the live **System
+    Wiring Matrix** via `/api/ops/*` and `/api/system/wiring`
 
 ---
 
@@ -146,7 +162,7 @@ curl -X POST http://127.0.0.1:8787/api/approvals/<approval-id>/approve \
   -d '{"approvedBy":"you"}'
 
 # 4. Execute (revalidates authorization before applying)
-curl -X POST http://127.0.0.1:8787/api/project-artifacts/<artifact-id> \
+curl -X PATCH http://127.0.0.1:8787/api/project-artifacts/<artifact-id> \
   -H "Content-Type: application/json" \
   -d '{"status":"approved"}'
 ```
@@ -263,7 +279,7 @@ Result is available via the `debate://{runId}/result` MCP resource or the UI.
 
 ```bash
 npm run typecheck   # strict TypeScript
-npm test            # full test suite (216 tests)
+npm test            # full automated test suite
 npm run build       # production client bundle
 ```
 

@@ -7,6 +7,11 @@ import { MessageComposer } from "./components/chat/MessageComposer";
 import { DEMO_SCENARIOS } from "./services/demoScenarios";
 const ExecutionExplorer = React.lazy(() => import("./components/explorer/ExecutionExplorer"));
 const TrustEvidenceView = React.lazy(() => import("./components/evidence/TrustEvidenceView"));
+const FrameworkCardsView = React.lazy(() => import("./components/frameworks/FrameworkCardsView"));
+const PhiGovernanceView = React.lazy(() => import("./components/governance/PhiGovernanceView"));
+const GravityAndOutputsView = React.lazy(() => import("./components/outputs/GravityAndOutputsView"));
+const SandboxView = React.lazy(() => import("./components/sandbox/SandboxView"));
+const WatchdogOpsView = React.lazy(() => import("./components/ops/WatchdogOpsView"));
 import { AgentDetailDrawer } from "./components/modals/AgentDetailDrawer";
 import { SettingsModal } from "./components/modals/SettingsModal";
 import { TourGuide } from "./components/common/TourGuide";
@@ -1506,7 +1511,27 @@ export const App: React.FC = () => {
 
 					{/* Center: Selected View */}
 					<main className="flex-1 flex flex-col min-w-0 bg-[#0a0e1a] overflow-hidden relative">
-						{activeConv ? (
+						{activeTab === "frameworks" ? (
+							<React.Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading…</div>}>
+								<FrameworkCardsView />
+							</React.Suspense>
+						) : activeTab === "governance" ? (
+							<React.Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading…</div>}>
+								<PhiGovernanceView />
+							</React.Suspense>
+						) : activeTab === "gravity" ? (
+							<React.Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading…</div>}>
+								<GravityAndOutputsView />
+							</React.Suspense>
+						) : activeTab === "sandbox" ? (
+							<React.Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading…</div>}>
+								<SandboxView />
+							</React.Suspense>
+						) : activeTab === "ops" ? (
+							<React.Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading…</div>}>
+								<WatchdogOpsView />
+							</React.Suspense>
+						) : activeConv ? (
 							<>
 								{activeTab === "chat" && (
 									<>

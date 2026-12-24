@@ -15,7 +15,7 @@ GovernMindz compared against the four open Meterless engines (H-MEM, World Model
 
 | Meterless component | GovernMindz status | Overlap | Gap | Decision |
 |---|---|---|---|---|
-| H-MEM (tiered memory, hybrid ranking, provenance, dreaming, sleep, trust ledger, conflicts) | Partial: HMemService flat file, keyword retrieval, feedback | Memory store, feedback loop | No tiers, no hybrid ranking, no provenance, no dreaming, no sleep, no trust ledger, no conflict detection | Integrate low-risk subset now (provenance, hybrid ranking, access stats, audit ledger, conflict detection). Defer dreaming/sleep. |
+| H-MEM (tiered memory, hybrid ranking, provenance, dreaming, sleep, trust ledger, conflicts) | Partial: HMemService flat file, keyword retrieval, feedback | Memory store, feedback loop | No tiers, no hybrid ranking, no provenance, no dreaming, no sleep, no trust ledger, no conflict detection | Integrate provenance, hybrid ranking, access stats, audit ledger, conflict detection, and basic heuristic dreaming/sleep cycles. |
 | World Model (event-sourced entity graph, stable IDs, ingest pipeline, control plane) | None (Zetaris federation only) | Data federation | No entity graph, stable IDs, ingest pipeline, control plane | Defer — large, new subsystem; flag for future. |
 | Markovian (bounded-context chunked reasoning, compression cascade, history) | None (full-history debate) | Debate orchestration | No chunked reasoning, no carryover compression, no run history | Defer core engine; flag. Consider carryover compression in long debates later. |
 | Scout Intent (intent registry, scoring, guard, capability graph, signed contracts) | Partial: policy middleware, orchestrator routing | Policy/routing | No intent registry, confidence bands, guard stack, signed contracts | Defer — large. Flag. |
@@ -37,12 +37,12 @@ GovernMindz compared against the four open Meterless engines (H-MEM, World Model
 
 ## Acceptance criteria
 - `npm run typecheck` passes.
-- `npm test` passes (162+ tests, 0 failures) with no regression.
+- `npm test` passes (0 failures) with no regression.
 - HMemService public API remains backwards compatible (mine, retrieve, list, count, recordFeedback signatures unchanged; new optional fields/methods additive).
 - Retrieval returns same or better recall for existing feedback test query ("compliance security").
 - New methods (detectConflicts, resolveConflict, getAuditLog) are additive and do not alter existing behavior.
 - No .env or secret leakage; no changes to Meterless provider contract.
-- Deferred items (World Model, Markovian core, Scout Intent, dreaming, sleep) documented with rationale and completion conditions.
+- Deferred items (World Model, Markovian core, Scout Intent, LLM-based dreaming/sleep synthesis) documented with rationale and completion conditions.
 
 ## Deferred items (Flagged)
 - World Model engine: requires new subsystem (entity store, event log, stable IDs, control plane). Complete when a concrete domain entity (e.g., Zetaris tables) needs persistent graph state.

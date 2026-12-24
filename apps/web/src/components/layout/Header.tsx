@@ -19,6 +19,10 @@ import {
 	FileCode,
 	Layers,
 	Bell,
+	Lock,
+	Orbit,
+	Terminal,
+	Radar,
 } from "lucide-react";
 import type { ActiveTab, HealthStatus, Conversation } from "../../types";
 import { ttsService } from "../../services/ttsService";
@@ -271,16 +275,16 @@ export const Header: React.FC<HeaderProps> = ({
 		icon: React.ReactNode,
 		label: string,
 		tab: ActiveTab,
-		activeColor: string,
+		activeTextClass: string,
 	) => {
 		const active = activeTab === tab;
 		return (
 			<button
 				type="button"
 				onClick={() => setActiveTab(tab)}
-				className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+				className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
 					active
-						? `bg-[#262632] text-${activeColor} shadow-sm shadow-black/40`
+						? `bg-[#262632] ${activeTextClass} shadow-sm shadow-black/40`
 						: "text-slate-400 hover:text-slate-200 hover:bg-[#1e1e26]"
 				}`}
 			>
@@ -291,9 +295,9 @@ export const Header: React.FC<HeaderProps> = ({
 	};
 
 	return (
-		<header className="h-16 border-b border-[#1e2842] bg-[#0a0e1a]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between shrink-0 z-30">
+		<header className="h-16 border-b border-[#1e2842] bg-[#0a0e1a]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30">
 			{/* Left side: Sidebar toggle and Brand title */}
-			<div className="flex items-center gap-3">
+			<div className="flex items-center gap-3 shrink-0">
 				<button
 					type="button"
 					onClick={() => setLeftSidebarOpen(!leftSidebarOpen)}
@@ -321,20 +325,25 @@ export const Header: React.FC<HeaderProps> = ({
 				</div>
 			</div>
 
-			{/* Center: 3 Integrated Views Navigation */}
-			<div id="tour-explorer" className="flex items-center bg-[#111114]/80 border border-[#262630] p-1.5 rounded-xl gap-1.5 backdrop-blur-sm shadow-lg">
-				{navItem(<MessageSquare className="w-3.5 h-3.5" />, "Conversation", "chat", "teal-400")}
-				{navItem(<Activity className="w-3.5 h-3.5" />, "Execution", "explorer", "amber-400")}
+			{/* Center: 8 Integrated Views Navigation */}
+			<div id="tour-explorer" className="flex items-center min-w-0 mx-1 bg-[#111114]/80 border border-[#262630] p-1.5 rounded-xl gap-1 backdrop-blur-sm shadow-lg overflow-x-auto max-w-full">
+				{navItem(<MessageSquare className="w-3.5 h-3.5 shrink-0" />, "Conversation", "chat", "text-teal-400")}
+				{navItem(<Activity className="w-3.5 h-3.5 shrink-0" />, "Execution", "explorer", "text-amber-400")}
 				{navItem(
-					<ShieldCheck className="w-3.5 h-3.5" />,
-					"Trust & Evidence",
+					<ShieldCheck className="w-3.5 h-3.5 shrink-0" />,
+					"Evidence",
 					"evidence",
-					"emerald-400",
+					"text-emerald-400",
 				)}
+				{navItem(<Layers className="w-3.5 h-3.5 shrink-0" />, "Frameworks", "frameworks", "text-teal-300")}
+				{navItem(<Lock className="w-3.5 h-3.5 shrink-0" />, "PHI Guard", "governance", "text-rose-400")}
+				{navItem(<Orbit className="w-3.5 h-3.5 shrink-0" />, "Gravity", "gravity", "text-indigo-400")}
+				{navItem(<Terminal className="w-3.5 h-3.5 shrink-0" />, "Sandbox", "sandbox", "text-amber-300")}
+				{navItem(<Radar className="w-3.5 h-3.5 shrink-0" />, "Ops", "ops", "text-cyan-400")}
 			</div>
 
 			{/* Right side: Audio Toggle and Infrastructure indicators */}
-			<div className="flex items-center gap-2">
+			<div className="flex items-center gap-2 shrink-0">
 				{/* Speaker Icon Toggle */}
 				<button
 					type="button"
